@@ -1,4 +1,7 @@
 .env
 /memories
-/__pycache__
+*/__pycache__
+*.pyc
 /test_folder
+
+*/node_modules

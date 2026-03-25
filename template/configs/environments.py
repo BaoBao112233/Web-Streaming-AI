@@ -14,6 +14,12 @@ class EnvironmentSettings(BaseSettings):
     APP_NAME: str
     OPENAI_API_KEY: str
     DEBUG_MODE: bool
+    # Groq – Real-time Voice pipeline
+    GROQ_API_KEY: str = ""
+    GROQ_STT_MODEL: str = "whisper-large-v3"
+    GROQ_LLM_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_TTS_MODEL: str = "playai-tts"
+    GROQ_TTS_VOICE: str = "Fritz-PlayAI"
 
     model_config = SettingsConfigDict(env_file=get_env_filename(), env_file_encoding="utf-8")
 

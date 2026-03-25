@@ -1,12 +1,14 @@
 import os
 import uvicorn
-from fastapi import FastAPI, BackgroundTasks
+from fastapi import FastAPI, BackgroundTasks, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Optional, Any
 import logging
 from template.configs.environments import env
 from template.agent.agent import Agent, ChatRequest, ChatResponse
+from template.voice.websocket_handler import voice_pipeline_handler
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -78,6 +80,23 @@ async def health_check():
     """Health check endpoint"""
     return {"status": "healthy"}
 
+
+# ── Real-time Voice WebSocket ─────────────────────────────────────────────────
+@app.websocket("/ws/voice")
+async def voice_ws(websocket: WebSocket):
+    """
+    WebSocket endpoint for the real-time voice pipeline:
+      Browser Mic → Groq Whisper STT → Groq Llama LLM → Groq TTS → Browser
+    """
+    await voice_pipeline_handler(websocket)
+
+
+# ── Serve compiled Next.js static export (optional) ──────────────────────────
+_frontend_out = os.path.join(os.path.dirname(__file__), "frontend", "out")
+if os.path.isdir(_frontend_out):
+    app.mount("/", StaticFiles(directory=_frontend_out, html=True), name="frontend")
+
+
 # Run the application
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=5555, reload=True) 
+    uvicorn.run("main:app", host="0.0.0.0", port=5555, reload=True)
